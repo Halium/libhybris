@@ -200,6 +200,62 @@ HWC2DisplayConfig* hwc2_compat_display_get_active_config(
     return nullptr;
 }
 
+static void fill_config(HWC2DisplayConfig* out,
+                        const std::shared_ptr<const HWC2::Display::Config>& config)
+{
+    out->id = config->getId();
+    out->display = config->getDisplayId();
+    out->width = config->getWidth();
+    out->height = config->getHeight();
+    out->vsyncPeriod = config->getVsyncPeriod();
+    out->dpiX = config->getDpiX();
+    out->dpiY = config->getDpiY();
+}
+
+hwc2_error_t hwc2_compat_display_get_configs(hwc2_compat_display_t* display,
+                                             HWC2DisplayConfig** outConfigs,
+                                             size_t* outCount)
+{
+    if (!outConfigs || !outCount)
+        return static_cast<hwc2_error_t>(hal::Error::BAD_PARAMETER);
+    auto configs = display->self->getConfigs();
+    *outCount = 0;
+    *outConfigs = (HWC2DisplayConfig*) calloc(configs.size() ? configs.size() : 1,
+                                              sizeof(HWC2DisplayConfig));
+    if (!*outConfigs)
+        return static_cast<hwc2_error_t>(hal::Error::NO_RESOURCES);
+    for (const auto& config : configs) {
+        if (config)
+            fill_config(&(*outConfigs)[(*outCount)++], config);
+    }
+    return static_cast<hwc2_error_t>(hal::Error::NONE);
+}
+
+hwc2_error_t hwc2_compat_display_set_active_config(hwc2_compat_display_t* display,
+                                                   hwc2_config_t configId,
+                                                   int64_t* outAppliedTimeNanos)
+{
+#if ANDROID_VERSION_MAJOR >= 11
+    hal::VsyncPeriodChangeConstraints constraints = {};
+    constraints.desiredTimeNanos = systemTime();
+    constraints.seamlessRequired = false;
+    hal::VsyncPeriodChangeTimeline timeline = {};
+    hal::Error error = display->self->setActiveConfigWithConstraints(
+            static_cast<hal::HWConfigId>(configId), constraints, &timeline);
+    if (error != hal::Error::NONE) {
+        fprintf(stderr, "setActiveConfigWithConstraints(%u) failed for display %d: %s (%d)\n",
+                configId, static_cast<int32_t>(display->self->getId()),
+                to_string(error).c_str(), static_cast<int32_t>(error));
+    } else if (outAppliedTimeNanos) {
+        *outAppliedTimeNanos = timeline.newVsyncAppliedTimeNanos;
+    }
+    return static_cast<hwc2_error_t>(error);
+#else
+    (void) display; (void) configId; (void) outAppliedTimeNanos;
+    return static_cast<hwc2_error_t>(hal::Error::UNSUPPORTED);
+#endif
+}
+
 hwc2_error_t hwc2_compat_display_accept_changes(hwc2_compat_display_t* display)
 {
     hal::Error error = display->self->acceptChanges();

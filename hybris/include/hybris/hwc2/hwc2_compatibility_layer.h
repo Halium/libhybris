@@ -88,6 +88,32 @@ extern "C" {
     HWC2DisplayConfig* hwc2_compat_display_get_active_config(
                                 hwc2_compat_display_t* display);
 
+    /* All configs (display modes) of the display, as a malloc'd array of
+     * *outCount entries that the caller frees. */
+    hwc2_error_t hwc2_compat_display_get_configs(hwc2_compat_display_t* display,
+                                                 HWC2DisplayConfig** outConfigs,
+                                                 size_t* outCount);
+
+    /* Switch to the config with this id, seamlessly where the composer can
+     * (setActiveConfigWithConstraints). outAppliedTimeNanos, if not NULL,
+     * gets the CLOCK_MONOTONIC time from which the new vsync period applies. */
+    hwc2_error_t hwc2_compat_display_set_active_config(hwc2_compat_display_t* display,
+                                                       hwc2_config_t configId,
+                                                       int64_t* outAppliedTimeNanos);
+
+    /* All configs (display modes) of the display, as a malloc'd array of
+     * *outCount entries that the caller frees. */
+    hwc2_error_t hwc2_compat_display_get_configs(hwc2_compat_display_t* display,
+                                                 HWC2DisplayConfig** outConfigs,
+                                                 size_t* outCount);
+
+    /* Switch to the config with this id, seamlessly where the composer can
+     * (setActiveConfigWithConstraints). outAppliedTimeNanos, if not NULL,
+     * gets the CLOCK_MONOTONIC time from which the new vsync period applies. */
+    hwc2_error_t hwc2_compat_display_set_active_config(hwc2_compat_display_t* display,
+                                                       hwc2_config_t configId,
+                                                       int64_t* outAppliedTimeNanos);
+
     hwc2_error_t hwc2_compat_display_accept_changes(hwc2_compat_display_t* display);
     hwc2_compat_layer_t* hwc2_compat_display_create_layer(hwc2_compat_display_t*
                                                           display);
