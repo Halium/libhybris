@@ -49,6 +49,14 @@ HYBRIS_IMPLEMENT_FUNCTION1(hwc2, HWC2DisplayConfig*,
                            hwc2_compat_display_get_active_config,
                            hwc2_compat_display_t*);
 
+HYBRIS_IMPLEMENT_FUNCTION3(hwc2, hwc2_error_t,
+                           hwc2_compat_display_get_configs,
+                           hwc2_compat_display_t*, HWC2DisplayConfig**, size_t*);
+
+HYBRIS_IMPLEMENT_FUNCTION3(hwc2, hwc2_error_t,
+                           hwc2_compat_display_set_active_config,
+                           hwc2_compat_display_t*, hwc2_config_t, int64_t*);
+
 HYBRIS_IMPLEMENT_FUNCTION1(hwc2, hwc2_error_t,
                            hwc2_compat_display_accept_changes,
                            hwc2_compat_display_t*);
