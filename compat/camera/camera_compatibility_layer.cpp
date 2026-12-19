@@ -866,7 +866,12 @@ void android_camera_set_preview_texture(CameraControl* control, int texture_id)
 			android::sp<android::GLConsumer::FrameAvailableListener>(control));
 #endif
 
-#if ANDROID_VERSION_MAJOR>=5
+#if ANDROID_VERSION_MAJOR>=16 && WB_LIBCAMERASERVICE_WITH_DEPENDENCIES
+	// libgui's wb_libcameraservice flag (on from Android 17's cp2a release) makes the
+	// camera API take a Surface where it took the IGraphicBufferProducer.
+	control->camera->setPreviewTarget(
+			android::sp<android::Surface>::make(control->preview_bq, is_controlled_by_app));
+#elif ANDROID_VERSION_MAJOR>=5
 	control->camera->setPreviewTarget(control->preview_bq);
 #elif ANDROID_VERSION_MAJOR==4 && ANDROID_VERSION_MINOR<=3
 	control->camera->setPreviewTexture(control->preview_texture->getBufferQueue());

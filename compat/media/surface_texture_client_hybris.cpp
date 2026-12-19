@@ -147,7 +147,13 @@ int _SurfaceTextureClientHybris::dequeueBuffer(sp<GraphicBuffer>* buffer, int* f
 
 int _SurfaceTextureClientHybris::queueBuffer(sp<GraphicBuffer>&& buffer, int fenceFd)
 {
+#if ANDROID_VERSION_MAJOR >= 17
+    // Android 17's Surface::queueBuffer takes the fence as an sp<Fence>; the
+    // int-fd overload is gone. Fence takes ownership of the fd, as before.
+    return Surface::queueBuffer(buffer, sp<Fence>::make(fenceFd));
+#else
     return Surface::queueBuffer(std::move(buffer), fenceFd);
+#endif
 }
 
 int _SurfaceTextureClientHybris::dequeueBufferCompat(ANativeWindowBuffer** buffer, int* fenceFd)
@@ -163,7 +169,11 @@ int _SurfaceTextureClientHybris::dequeueBufferCompat(ANativeWindowBuffer** buffe
 int _SurfaceTextureClientHybris::queueBufferCompat(ANativeWindowBuffer* buffer, int fenceFd)
 {
     sp<GraphicBuffer> gb = static_cast<GraphicBuffer*>(buffer);
+#if ANDROID_VERSION_MAJOR >= 17
+    return Surface::queueBuffer(gb, sp<Fence>::make(fenceFd));
+#else
     return Surface::queueBuffer(std::move(gb), fenceFd);
+#endif
 }
 #else
 int _SurfaceTextureClientHybris::dequeueBuffer(ANativeWindowBuffer** buffer, int* fenceFd)
