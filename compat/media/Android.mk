@@ -54,6 +54,12 @@ LOCAL_SHARED_LIBRARIES += libmedialogservice
 endif
 endif
 
+# Android 17 split libaudioclient: AudioSystem, and with it Halium's
+# CameraRecordService, now live in libaudiobase. Probe for it, as above.
+ifneq (,$(shell grep -l '"libaudiobase"' frameworks/av/media/libaudioclient/Android.bp 2>/dev/null))
+LOCAL_SHARED_LIBRARIES += libaudiobase
+endif
+
 LOCAL_C_INCLUDES := \
 	frameworks/av/media/libmediaplayerservice \
 	frameworks/av/services/medialog \

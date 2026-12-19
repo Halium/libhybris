@@ -52,8 +52,6 @@ LOCAL_SHARED_LIBRARIES := \
     android.frameworks.vr.composer@1.0 \
     android.hardware.graphics.allocator@2.0 \
     android.hardware.graphics.composer@2.1 \
-    android.hardware.configstore@1.0 \
-    android.hardware.configstore-utils \
     libcutils \
     liblog \
     libfmq \
@@ -70,6 +68,14 @@ LOCAL_SHARED_LIBRARIES := \
     libgui \
     libsync \
     libbase
+
+# The configstore HIDL HAL was removed from the platform in Android 17. Nothing
+# here ever called it; it was only on the link line.
+ifeq ($(shell test $(ANDROID_VERSION_MAJOR) -le 16 && echo true),true)
+LOCAL_SHARED_LIBRARIES += \
+    android.hardware.configstore@1.0 \
+    android.hardware.configstore-utils
+endif
 
 LOCAL_EXPORT_SHARED_LIBRARY_HEADERS := \
     android.hardware.graphics.allocator@2.0 \
@@ -139,9 +145,15 @@ LOCAL_SHARED_LIBRARIES += \
     android.hardware.graphics.composer3-V1-ndk
 endif
 
-ifeq ($(shell test $(ANDROID_VERSION_MAJOR) -ge 14 && echo true),true)
+ifeq ($(shell test $(ANDROID_VERSION_MAJOR) -ge 14 && test $(ANDROID_VERSION_MAJOR) -le 16 && echo true),true)
 LOCAL_SHARED_LIBRARIES += \
     android.hardware.graphics.composer3-V4-ndk
+endif
+
+# Android 17 froze composer3 V5, and its ComposerClientWriter.h needs the V5 types.
+ifeq ($(shell test $(ANDROID_VERSION_MAJOR) -ge 17 && echo true),true)
+LOCAL_SHARED_LIBRARIES += \
+    android.hardware.graphics.composer3-V5-ndk
 endif
 
 include $(BUILD_SHARED_LIBRARY)
